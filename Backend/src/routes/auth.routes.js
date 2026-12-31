@@ -1,0 +1,15 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import * as c from "../controllers/auth.controller.js";
+import { wrap } from "../utils/errors.js";
+import { authRequired } from "../utils/auth.js";
+const r = Router();
+const limit = rateLimit({ windowMs: 15 * 60000, max: 30 });
+r.post("/register", limit, wrap(c.register));
+r.post("/login", limit, wrap(c.login));
+r.post("/logout", wrap(c.logout));
+r.get("/profile", authRequired, wrap(c.profile));
+r.get("/verify", authRequired, wrap(c.profile));
+r.patch("/settings", authRequired, wrap(c.settings));
+r.patch("/password", authRequired, limit, wrap(c.changePassword));
+export default r;
